@@ -22,4 +22,14 @@
   <button class="btn btn-primary btn-lg w-100 mt-3" type="submit">Reservar</button>
   <a class="btn btn-outline-primary w-100 mt-2" href="{{ url_for('main.painel') }}">Cancelar</a>
 </form>
+<h2 class="h5 mt-4">Horários já reservados</h2>
+{% if agenda %}
+<ul class="list-group">
+  {% for r, espaco, atividade in agenda %}
+  <li class="list-group-item">🔒 {{ espaco }}, {{ r.data.strftime('%d/%m/%Y') }}, {{ r.hora_inicio.strftime('%H:%M') }} às {{ r.hora_fim.strftime('%H:%M') }}: ocupado por {{ atividade }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>✔ Nenhum horário reservado ainda.</p>
+{% endif %}
 {% endblock %}

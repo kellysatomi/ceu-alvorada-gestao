@@ -32,7 +32,7 @@ def reservar(id_espaco, id_atividade, data, hora_inicio, hora_fim, id_criador=No
     if conflito:
         outra = db.session.get(Atividade, conflito.id_atividade)
         raise ConflitoHorarioError(
-            f"{espaco.nome} ocupado de {_fmt(conflito.hora_inicio)} "
+            f"{espaco.nome}: horário ocupado de {_fmt(conflito.hora_inicio)} "
             f"às {_fmt(conflito.hora_fim)} por {outra.nome}."
         )
 

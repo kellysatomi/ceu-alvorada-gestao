@@ -8,7 +8,7 @@
   <tbody>
   {% for atividade, livres in linhas %}
     <tr><td>{{ atividade.nome }}</td>
-        <td>{% if livres > 0 %}✔ {{ livres }} vagas{% else %}✖ 0 vagas, lotada{% endif %}</td></tr>
+        <td>{% if livres > 0 %}✔ {{ livres }} vaga{{ '' if livres == 1 else 's' }}{% else %}✖ 0 vagas, lotada{% endif %}</td></tr>
   {% endfor %}
   </tbody>
 </table>

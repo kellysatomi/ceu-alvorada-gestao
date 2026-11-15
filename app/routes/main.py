@@ -4,12 +4,28 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from ..extensions import db
-from ..models import Atividade, Espaco, Inscricao
+from ..models import Atividade, Espaco, Inscricao, Reserva
 from ..services.erros import ConflitoHorarioError, RegraNegocioError
 from ..services.inscricoes import vagas_livres
 from ..services.reservas import reservar
 
 bp = Blueprint("main", __name__)
+
+
+def _agenda():
+    """Reservas já cadastradas, para o usuário ver os horários ocupados antes de reservar."""
+    linhas = []
+    for r in Reserva.query.order_by(Reserva.data, Reserva.hora_inicio).all():
+        espaco = db.session.get(Espaco, r.id_espaco)
+        atividade = db.session.get(Atividade, r.id_atividade)
+        linhas.append((r, espaco.nome, atividade.nome))
+    return linhas
+
+
+@bp.route("/saude")
+def saude():
+    """Verificação de saúde para o monitoramento externo (sem login, sem dados)."""
+    return "ok", 200
 
 
 @bp.route("/")
@@ -44,6 +60,10 @@ def reservar_espaco():
             )
         except (RegraNegocioError, ValueError, KeyError) as erro:
             flash(str(erro) or "Confira os campos do formulário.", "erro")
-            return render_template("reservar.html", espacos=espacos, atividades=atividades)
+            return render_template(
+                "reservar.html", espacos=espacos, atividades=atividades, agenda=_agenda()
+            )
         return render_template("resultado.html", ok=True, mensagem="Reserva confirmada.")
-    return render_template("reservar.html", espacos=espacos, atividades=atividades)
+    return render_template(
+                "reservar.html", espacos=espacos, atividades=atividades, agenda=_agenda()
+            )
